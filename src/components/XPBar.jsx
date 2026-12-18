@@ -1,5 +1,3 @@
-import React from 'react';
-
 /**
  * XP progress bar showing current XP against a level threshold.
  */

@@ -1,25 +1,25 @@
 // src/features/play/QuestionCard.jsx
-import React from 'react';
 import HintBubble from '../../components/HintBubble.jsx';
 import SequenceDiagram from '../../components/SequenceDiagram.jsx';
 import PlaceValueBlocks from '../../components/PlaceValueBlocks.jsx';
 import SequenceTrack from '../../components/SequenceTrack.jsx';
 import { formatIndian } from '../../core/questions/questionBank.js';
 
-function PatternMatchOption({ termsStr, onClick, cls }) {
+function PatternMatchOption({ termsStr, index, onClick, cls, disabled }) {
   const terms = termsStr.split('_').map(Number);
   return (
-    <button className={`array-match-btn${cls ? ' ' + cls : ''}`} onClick={onClick}>
+    <button
+      type="button"
+      disabled={disabled}
+      className={`array-match-btn${cls ? ' ' + cls : ''}`}
+      onClick={onClick}
+    >
       <SequenceTrack terms={terms} format={formatIndian} compact />
-      <span className="array-match-label">Rule: +{formatIndian(terms[1] - terms[0])}</span>
+      <span className="array-match-label">Pattern {String.fromCharCode(65 + index)}</span>
     </button>
   );
 }
 
-/**
- * Renders a single question card with topic badge, visual aid,
- * question text, option grid, optional hint, and mascot row.
- */
 export default function QuestionCard({
   question,
   selected,
@@ -28,31 +28,48 @@ export default function QuestionCard({
   showHint,
   worldAccent,
 }) {
-  const { type, questionText, visual, options, correctAnswer, explanation,
-    first, difference, next, digits, highlightIndex, terms, blankIndex, missingSlot } = question;
+  const {
+    type,
+    questionText,
+    visual,
+    options,
+    correctAnswer,
+    explanation,
+    first,
+    difference,
+    next,
+    digits,
+    highlightIndex,
+    terms,
+    blankIndex,
+    missingSlot,
+  } = question;
 
   const topicLabel = type.replace(/_/g, ' ');
 
   return (
     <div className="question-card glass-card">
-      {/* Topic badge */}
       <div className="topic-badge" style={{ borderColor: `${worldAccent}66`, color: worldAccent }}>
         {topicLabel}
       </div>
 
-      {/* Question text */}
       <p className="question-text">{questionText}</p>
 
-      {/* Visual aid */}
       {visual === 'groups' && (
         <div className="question-visual">
-          <SequenceDiagram first={first} difference={difference} next={next}
-            missing={missingSlot || 'none'} format={formatIndian} animated />
+          <SequenceDiagram
+            first={first}
+            difference={difference}
+            next={next}
+            missing={missingSlot || 'none'}
+            format={formatIndian}
+            animated
+          />
         </div>
       )}
       {visual === 'picture' && (
         <div className="question-visual">
-          <PlaceValueBlocks digits={digits} highlightIndex={highlightIndex} />
+          <PlaceValueBlocks digits={digits} highlightIndex={highlightIndex} revealTarget />
         </div>
       )}
       {visual === 'sequence' && (
@@ -61,15 +78,11 @@ export default function QuestionCard({
         </div>
       )}
 
-      {/* Hint */}
-      {showHint && !confirmed && (
-        <HintBubble>{question.hint1}</HintBubble>
-      )}
+      {showHint && !confirmed && <HintBubble>{question.hint1}</HintBubble>}
 
-      {/* Options */}
       {type === 'pattern_match' ? (
         <div className="array-match-options">
-          {options.map((opt) => {
+          {options.map((opt, idx) => {
             let cls = '';
             if (confirmed) {
               if (opt === correctAnswer) cls = 'correct';
@@ -77,7 +90,14 @@ export default function QuestionCard({
               else cls = 'disabled';
             } else if (selected === opt) cls = 'selected';
             return (
-              <PatternMatchOption key={opt} termsStr={opt} cls={cls} onClick={() => !confirmed && onSelect(opt)} />
+              <PatternMatchOption
+                key={opt}
+                termsStr={opt}
+                index={idx}
+                cls={cls}
+                disabled={confirmed}
+                onClick={() => !confirmed && onSelect(opt)}
+              />
             );
           })}
         </div>
@@ -94,7 +114,13 @@ export default function QuestionCard({
             }
             const label = typeof opt === 'number' ? formatIndian(opt) : opt;
             return (
-              <button key={opt} className={cls} onClick={() => onSelect(opt)} disabled={confirmed}>
+              <button
+                key={String(opt)}
+                type="button"
+                className={cls}
+                onClick={() => onSelect(opt)}
+                disabled={confirmed}
+              >
                 {label}
               </button>
             );
@@ -102,29 +128,29 @@ export default function QuestionCard({
         </div>
       )}
 
-      {/* Explanation shown after confirmation */}
       {confirmed && explanation && (
-        <div style={{
-          marginTop: 14,
-          padding: '10px 14px',
-          background: 'rgba(255,255,255,0.05)',
-          borderRadius: 'var(--radius-md)',
-          fontSize: '0.9rem',
-          color: 'rgba(255,255,255,0.8)',
-        }}>
+        <div
+          style={{
+            marginTop: 12,
+            padding: '10px 14px',
+            background: 'rgba(255,255,255,0.06)',
+            borderRadius: 'var(--radius-md)',
+            fontSize: '0.9rem',
+            color: 'rgba(255,255,255,0.88)',
+          }}
+        >
           💡 {explanation}
         </div>
       )}
 
-      {/* Mascot */}
-      <div className="mascot-container" style={{ marginTop: 16 }}>
+      <div className="mascot-container" style={{ marginTop: 12 }}>
         <span className="mascot" aria-hidden="true">🐣</span>
         <div className="speech-bubble">
           {confirmed
             ? selected === correctAnswer
-              ? "Brilliant! You got it! 🎉"
+              ? 'Brilliant! You got it! 🎉'
               : "Keep trying! You'll get it! 💪"
-            : "Take it step by step…"}
+            : 'Take it step by step…'}
         </div>
       </div>
     </div>

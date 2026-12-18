@@ -1,65 +1,81 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import Button from './Button.jsx';
+// src/components/IntroScreen.jsx
+import story1 from '../assets/story/1.png';
 
-const PHASES = [
-  { icon: '🤔', label: 'Wonder',   desc: 'A number mystery!' },
-  { icon: '📖', label: 'Story',    desc: "Maya's big numbers" },
-  { icon: '🧪', label: 'Simulate', desc: 'Place value & patterns' },
-  { icon: '🎮', label: 'Play',     desc: '100 challenges' },
-  { icon: '📓', label: 'Reflect',  desc: 'Quiz & review' },
-];
-
-const FEATURES = [
-  { icon: '🎯', label: '100 Questions' },
-  { icon: '🔢', label: 'Numbers & Patterns' },
-  { icon: '🏆', label: 'Badges & XP' },
+const JOURNEY_STEPS = [
+  { icon: '🔍', label: 'Wonder',   desc: 'Spark Mystery',   color: 'purple' },
+  { icon: '📖', label: 'Story',    desc: '3 Parts (A,B,C)', color: 'amber' },
+  { icon: '🧪', label: 'Simulate', desc: '3 Labs (A,B,C)',  color: 'teal' },
+  { icon: '🎮', label: 'Play',     desc: '10 Worlds',       color: 'emerald' },
+  { icon: '📝', label: 'Reflect',  desc: 'Recap & Badges',  color: 'indigo' },
 ];
 
 export default function IntroScreen({ onBegin }) {
   return (
-    <div className="intro-screen">
-      <motion.div className="intro-badge"
-        initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}>
-        ✨ Intellia Global · Grade 4 Math
-      </motion.div>
+    <div className="w-full h-full flex-1 min-h-0 flex flex-col items-center justify-center p-3 sm:p-5 relative overflow-y-auto select-none z-10">
+      <div className="relative w-full max-w-4xl flex flex-col items-center text-center fade-in-up z-20 my-auto justify-between py-2">
+        {/* Curriculum Pill Badge */}
+        <div className="bg-[#1c0d38] border-2 border-amber-400/50 text-amber-300 text-xs sm:text-sm font-extrabold px-5 py-1 rounded-full shadow-lg mb-2 tracking-wide shrink-0">
+          ✨ Intellia Global · Grade 4 Mathematics
+        </div>
 
-      <motion.h1 className="intro-title"
-        initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}
-        transition={{ delay: 0.08, type: 'spring', stiffness: 200, damping: 16 }}>
-        <span className="title-main">Whole Numbers</span>
-        <span className="title-sub">Patterns &amp; Sequences up to 1,00,000!</span>
-      </motion.h1>
+        {/* Title */}
+        <h1 className="font-display font-black text-3xl sm:text-5xl text-white text-center leading-tight tracking-tight mb-2 shrink-0">
+          NumberQuest
+          <span className="text-amber-300 font-black block text-2xl sm:text-4xl drop-shadow-[0_4px_16px_rgba(250,204,21,0.45)] mt-0.5">
+            Whole Numbers, Patterns &amp; Sequences up to 1,00,000
+          </span>
+        </h1>
 
-      {/* Mascot teaser */}
-      <motion.div className="mascot-container"
-        initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.18 }}>
-        <span className="mascot" role="img" aria-label="Sparkles">🔢</span>
-        <div className="speech-bubble">Let's explore whole numbers, place value, and patterns! 🔁</div>
-      </motion.div>
+        {/* Mascot Avatar & Speech Pill */}
+        <div className="flex items-center gap-2.5 mb-3 shrink-0">
+          <div className="w-10 h-10 rounded-2xl bg-amber-400/20 border-2 border-amber-400 text-amber-300 flex items-center justify-center text-xl shadow-[0_0_16px_rgba(250,204,21,0.4)] shrink-0">
+            🐣
+          </div>
+          <div className="bg-white rounded-full px-4 sm:px-5 py-1.5 text-[#0c031d] font-display font-extrabold text-xs sm:text-sm md:text-base shadow-xl flex items-center gap-1.5">
+            <span>Let&apos;s explore whole numbers, place value &amp; patterns!</span>
+            <span>🔢</span>
+          </div>
+        </div>
 
-      {/* Journey map */}
-      <motion.div className="intro-journey-map"
-        initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.28 }}>
-        {PHASES.map((step, i) => (
-          <motion.div key={step.label} className="intro-journey-step glass-card"
-            initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.32 + i * 0.06 }}>
-            <span className="step-icon" role="img" aria-hidden="true">{step.icon}</span>
-            <div className="step-label">{step.label}</div>
-            <div className="step-desc">{step.desc}</div>
-          </motion.div>
-        ))}
-      </motion.div>
+        {/* Teaser card with story preview */}
+        <div className="w-full max-w-3xl bg-[#14082c]/95 border-2 border-purple-400/40 rounded-3xl p-3 sm:p-4 shadow-2xl backdrop-blur-md flex flex-col items-center mb-3.5 shrink-0">
+          <div className="flex flex-col sm:flex-row items-center gap-3 w-full mb-3 text-left">
+            <img
+              src={story1}
+              alt="Maya and Chirpy discovering 45,236 coins"
+              className="w-full sm:w-44 h-24 object-cover rounded-2xl border border-white/20 shadow-md shrink-0"
+            />
+            <p className="text-slate-200 text-xs sm:text-sm leading-relaxed font-semibold">
+              Join <strong className="text-amber-300">Maya</strong>, <strong className="text-purple-300">Zara</strong>, and <strong className="text-yellow-200">Chirpy</strong> to crack big 5-digit numbers, discover real-world pattern rules, and climb all the way to <strong className="text-cyan-300">1,00,000</strong>!
+            </p>
+          </div>
 
-      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.55 }}>
-        <Button variant="primary" size="lg" onClick={onBegin}>🚀 Begin Your Journey!</Button>
-      </motion.div>
+          <p className="text-amber-400 text-xs font-display font-extrabold tracking-wider text-center mb-2 uppercase">
+            YOUR 5-PHASE MATH QUEST
+          </p>
 
-      <div className="intro-feature-cards">
-        {FEATURES.map(f => (
-          <div key={f.label} className="intro-feature-card glass-card">{f.icon} {f.label}</div>
-        ))}
+          <div className="grid grid-cols-5 gap-1.5 sm:gap-2.5 w-full text-center">
+            {JOURNEY_STEPS.map((st) => (
+              <div key={st.label} className="flex flex-col items-center p-1.5 rounded-2xl bg-white/5 border border-purple-400/20">
+                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-amber-400/50 bg-[#23104c] flex items-center justify-center text-base shadow-sm mb-1">
+                  {st.icon}
+                </div>
+                <p className="font-display font-extrabold text-white text-[11px] sm:text-xs">{st.label}</p>
+                <p className="text-slate-300 text-[9px] sm:text-[11px] font-bold leading-tight mt-0.5 hidden sm:block">
+                  {st.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Begin Button */}
+        <button
+          onClick={onBegin}
+          className="btn-gold font-display font-black text-base sm:text-lg px-10 py-3 rounded-full shadow-[0_0_24px_rgba(250,204,21,0.5)] hover:scale-105 transition cursor-pointer shrink-0"
+        >
+          Begin Quest 🚀
+        </button>
       </div>
     </div>
   );

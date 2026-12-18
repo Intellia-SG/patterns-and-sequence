@@ -1,39 +1,50 @@
 // src/features/story/storyScripts/slides.js
-//
-// All 4 story slides for "Maya's Number Mystery".
-// Illustrations are imported directly from src/assets/story/ by StoryPhase.jsx.
+// 3 Sections (A, B, C) aligned directly with Simulation Stations A, B, and C.
+import storyA from '../../../assets/story/2.png';
+import storyB from '../../../assets/story/3.png';
+import storyC from '../../../assets/story/story_c.jpg';
 
-export const STORY_SLIDES = [
+export const STORY_SECTIONS = [
   {
-    title: "Maya's Number Mystery 🔢",
-    text: "Maya's class is raising money for a new playground. On the fundraising board, she reads a big number: 45,236 coins collected so far! Maya wonders... what does each digit in this big number actually mean?",
-    highlight: "🤔  45,236 — what does each digit stand for?",
-    answer: null,
+    panel: 1,
+    section: 'A',
+    title: 'Section A: Place Value Vault (45,236)',
+    text: "Maya's class is raising coins for a new school playground and has collected 45,236 coins so far! Every digit lives in its own special place — Ten Thousands (40,000), Thousands (5,000), Hundreds (200), Tens (30), and Ones (6). Moving a digit to another place changes what it is worth!",
+    highlight: '🏠 Value = Digit × Place! (Lab A: Build totals in the Coin Vault)',
+    character: 'Maya',
+    characterEmoji: '👧',
+    image: storyA,
+    imageAlt: 'Maya pointing to the five place value towers for 45,236',
+    imageEmoji: '🏠',
+    bubble: 'The 4 is in Ten Thousands (40,000), while the 5 is in Thousands (5,000)!',
     narrationIdx: 0,
-    img : '/assets/story/1.png'
   },
   {
-    title: 'Place Value! 🏠',
-    text: "Every digit has its own special place — Ones, Tens, Hundreds, Thousands, and Ten Thousands! In 45,236: the 4 is in the Ten Thousands place (worth 40,000), the 5 is in the Thousands place (worth 5,000), and so on. Place value tells us the real value of every digit!",
-    highlight: '🏠  Value = Digit × Place!',
-    answer: null,
+    panel: 2,
+    section: 'B',
+    title: 'Section B: The Weekly Pattern Secret',
+    text: 'Every Friday, the class counts their savings along the milestone road: 45,236 → 47,236 → 49,236 → 51,236. Zara spots the secret rule: each week grows by +2,000! Knowing the Common Difference (First Term + Common Difference = Next Term) lets us predict future weeks without counting one by one.',
+    highlight: '🔁 Find the jump between two terms to discover the rule! (Lab B: Route Tracker)',
+    character: 'Zara',
+    characterEmoji: '🧑‍🦱',
+    image: storyB,
+    imageAlt: 'Maya and Zara following the +2,000 number pattern from 45,236 to 51,236',
+    imageEmoji: '🔁',
+    bubble: '45,236 + 2,000 = 47,236! Every jump uses the exact same rule!',
     narrationIdx: 1,
-    img : '/assets/story/2.png'
   },
   {
-    title: 'The Pattern Secret 🔁',
-    text: 'Every week the class saves more, following a pattern: 45,236 → 47,236 → 49,236 → 51,236 … Maya noticed something exciting: "Each week, the number grows by exactly 2,000!" That\'s a number pattern — a sequence with a rule!',
-    highlight: '🔁  Rule: add 2,000 each time!',
-    answer: 'Remember: find the difference between two terms to discover the rule!',
+    panel: 3,
+    section: 'C',
+    title: 'Section C: Carnival Countdown to 1,00,000',
+    text: 'At the Grand School Carnival, Maya, Zara, and Chirpy compare ticket counts across the Popcorn Stand, Ring Toss, and Book Fair (always comparing from the highest place value on the left!), round big totals to the nearest 1,000 to order prizes, and count by 1,000s all the way to 1,00,000 (One Lakh)!',
+    highlight: '🎡 Compare, Round & Reach 1,00,000! (Lab C: Carnival Ticket Planner)',
+    character: 'Chirpy',
+    characterEmoji: '🐣',
+    image: storyC,
+    imageAlt: 'Maya, Zara, and Chirpy celebrating 1,00,000 at the School Carnival',
+    imageEmoji: '🎡',
+    bubble: 'Compare from the left, round to estimate, and race all the way to 1,00,000!',
     narrationIdx: 2,
-    img : '/assets/story/3.png'
-  },
-  {
-    title: "Let's Explore Numbers! 🚀",
-    text: "With place value and patterns, Maya can read, compare, and predict numbers all the way up to 1,00,000! \"Now I can spot number patterns everywhere!\" she said. Are you ready to explore whole numbers, place value, and patterns too?",
-    highlight: '🚀  Whole Numbers, Patterns & Sequences — here we come!',
-    answer: null,
-    narrationIdx: 3,
-    img : '/assets/story/4.png'
   },
 ];

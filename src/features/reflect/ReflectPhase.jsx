@@ -1,17 +1,18 @@
 // src/features/reflect/ReflectPhase.jsx
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import ProgressRing from '../../components/ProgressRing.jsx';
 import Button from '../../components/Button.jsx';
 import { getReflectQuestions } from '../../core/questions/questionFactory.js';
-import { formatIndian } from '../../core/questions/questionBank.js';
+import { formatIndian, calcStars } from '../../core/questions/questionBank.js';
+import { WORLDS } from '../../config/worlds.config.js';
 import { sounds } from '../../utils/audio.js';
 
 const TAKEAWAYS = [
-  { icon: '🏠', text: 'Place value tells us what a digit is really worth — Ones, Tens, Hundreds, Thousands, Ten Thousands.' },
-  { icon: '🔁', text: 'A number pattern follows a rule — like adding or subtracting the same amount each time.' },
-  { icon: '⚖️', text: 'We compare numbers by looking at the digit in the highest place value first.' },
-  { icon: '🎯', text: 'Rounding helps us estimate numbers to the nearest 10, 100, 1,000, or 10,000.' },
+  { icon: '🏠', text: 'Place value tells us what every digit is worth — Ten Thousands, Thousands, Hundreds, Tens, Ones.' },
+  { icon: '🔁', text: 'A number pattern follows a constant rule: First Term + Common Difference = Next Term.' },
+  { icon: '⚖️', text: 'Compare numbers starting from the highest place value on the left.' },
+  { icon: '🎯', text: 'Rounding to the nearest 10, 100, 1,000, or 10,000 helps us estimate quickly — all the way to 1,00,000!' },
 ];
 
 const CONFIDENCE_OPTIONS = [
@@ -19,14 +20,6 @@ const CONFIDENCE_OPTIONS = [
   { emoji: '👍', text: 'I can find most number patterns!' },
   { emoji: '📚', text: "I'm still learning" },
 ];
-
-function StarRating({ stars }) {
-  return (
-    <div className="star-rating" style={{ fontSize: '1.4rem', margin: '6px 0' }}>
-      {[0, 1, 2].map(i => <span key={i} className={i < stars ? 'star-filled' : 'star-empty'}>⭐</span>)}
-    </div>
-  );
-}
 
 function formatOption(opt) {
   if (typeof opt === 'number') return formatIndian(opt);
@@ -38,33 +31,50 @@ function formatOption(opt) {
 
 function ReflectQuestion({ question, onAnswer, answered }) {
   const [sel, setSel] = useState(null);
-  const pick = opt => {
+  const pick = (opt) => {
     if (answered) return;
     setSel(opt);
     sounds[opt === question.correctAnswer ? 'correct' : 'wrong']();
-    setTimeout(() => onAnswer(opt === question.correctAnswer), 280);
+    setTimeout(() => onAnswer(opt === question.correctAnswer), 350);
   };
   return (
     <div>
-      <p className="question-text" style={{ fontSize: '1.05rem', marginBottom: 14 }}>
+      <p className="font-display font-bold text-base sm:text-lg text-white mb-4 leading-snug">
         {question.questionText}
       </p>
       <div className="options-grid">
-        {question.options.map(opt => {
+        {question.options.map((opt) => {
           let cls = 'option-btn';
-          if (answered || sel) {
+          if (answered || sel !== null) {
             if (opt === question.correctAnswer) cls += ' correct';
             else if (opt === sel) cls += ' wrong';
             else cls += ' disabled';
-          } else if (sel === opt) cls += ' selected';
-          return <button key={opt} className={cls} onClick={() => pick(opt)} style={{ textAlign: 'center' }}>{formatOption(opt)}</button>;
+          }
+          return (
+            <button
+              key={String(opt)}
+              type="button"
+              className={cls}
+              onClick={() => pick(opt)}
+              style={{ textAlign: 'center' }}
+            >
+              {formatOption(opt)}
+            </button>
+          );
         })}
       </div>
     </div>
   );
 }
 
-export default function ReflectPhase({ onHome, onRestart }) {
+export default function ReflectPhase({
+  onHome,
+  onRestart,
+  onReflectDone,
+  xp = 0,
+  bestStreak = 0,
+  worldProgress = {},
+}) {
   const [screen, setScreen] = useState('quiz'); // 'quiz' | 'confidence' | 'results'
   const [qIndex, setQIndex] = useState(0);
   const [answers, setAnswers] = useState([]);
@@ -72,117 +82,160 @@ export default function ReflectPhase({ onHome, onRestart }) {
   const questions = useMemo(() => getReflectQuestions(5), []);
   const total = questions.length;
 
-  const handleAnswer = ok => {
+  const totalStars = WORLDS.reduce((sum, w) => {
+    const prog = worldProgress[w.id];
+    return prog ? sum + calcStars(prog.correct ?? 0, prog.total ?? 1) : sum;
+  }, 0);
+
+  const handleAnswer = (ok) => {
     const updated = [...answers, ok];
     setAnswers(updated);
-    if (qIndex + 1 >= total) { setTimeout(() => setScreen('confidence'), 350); return; }
-    setTimeout(() => setQIndex(i => i + 1), 550);
+    if (qIndex + 1 >= total) {
+      setTimeout(() => setScreen('confidence'), 350);
+      return;
+    }
+    setTimeout(() => setQIndex((i) => i + 1), 500);
   };
 
   const handleConfidence = (i) => {
     setConfidence(i);
     sounds.badge();
-    setTimeout(() => setScreen('results'), 500);
+    onReflectDone?.();
+    setTimeout(() => setScreen('results'), 450);
   };
 
   const correctCount = answers.filter(Boolean).length;
   const pct = total > 0 ? Math.round((correctCount / total) * 100) : 0;
   const stars = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 50 ? 1 : 0;
 
-  if (screen === 'quiz') {
-    const q = questions[qIndex];
-    if (!q) return null;
-    return (
-      <div className="reflect-screen" style={{ justifyContent: 'center' }}>
-        <div style={{ width: '100%', maxWidth: 560 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.25rem' }}>📓 Reflect Quiz</h2>
-            <span style={{ color: 'var(--color-text-muted)', fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '0.85rem' }}>{qIndex + 1}/{total}</span>
-          </div>
-          <div className="progress-bar-track" style={{ marginBottom: 14 }}>
-            <div className="progress-bar-fill" style={{ width: `${(qIndex / total) * 100}%` }} />
-          </div>
-          <AnimatePresence mode="wait">
-            <motion.div key={qIndex} className="reflect-card glass-card"
-              initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.22 }}>
-              <ReflectQuestion question={q} onAnswer={handleAnswer} answered={answers.length > qIndex} />
-            </motion.div>
-          </AnimatePresence>
-        </div>
-      </div>
-    );
-  }
-
-  if (screen === 'confidence') {
-    return (
-      <div className="reflect-screen" style={{ justifyContent: 'center' }}>
-        <div className="reflect-card glass-card" style={{ width: '100%', maxWidth: 520, textAlign: 'center' }}>
-          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', marginBottom: 10 }}>💭 How do you feel?</h2>
-          <p style={{ fontWeight: 700, marginBottom: 16 }}>How confident do you feel about whole numbers and number patterns?</p>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {CONFIDENCE_OPTIONS.map((opt, i) => (
-              <button key={i} className={`option-btn${confidence === i ? ' selected' : ''}`}
-                onClick={() => handleConfidence(i)}
-                style={{ display: 'flex', alignItems: 'center', gap: 10, justifyContent: 'flex-start', textAlign: 'left' }}>
-                <span style={{ fontSize: '1.5rem' }}>{opt.emoji}</span>
-                <span>{opt.text}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // Results
   return (
-    <div className="reflect-screen">
-      <div style={{ width: '100%', maxWidth: 560, display: 'flex', flexDirection: 'column', gap: 14, paddingBottom: 16 }}>
-        {/* Score */}
-        <div className="reflect-card glass-card" style={{ textAlign: 'center' }}>
-          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.4rem', marginBottom: 12 }}>🏁 Quiz Complete!</h2>
-          <ProgressRing value={pct} displayValue={`${correctCount}/${total}`} label="Score" size={130} />
-          <StarRating stars={stars} />
-          <p style={{ color: 'var(--color-text-muted)', fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '0.9rem', marginTop: 6 }}>
-            {pct >= 80 ? "Outstanding! You're a Number Master! 🏆" : pct >= 60 ? "Well done! Keep practising! 💪" : "Review the key facts below 📚"}
-          </p>
-        </div>
+    <div className="flex-1 min-h-0 flex flex-col items-center justify-center p-2 sm:p-4 relative overflow-hidden select-none z-10 w-full h-full">
+      <div className="w-full max-w-4xl max-h-[calc(100dvh-var(--header-h,56px)-16px)] bg-[#160b38]/95 border-2 border-purple-400/40 rounded-3xl p-4 sm:p-6 shadow-2xl backdrop-blur-md flex flex-col items-center fade-in-up z-20 my-auto overflow-y-auto">
+        <div className="phase-band phase-band--reflect w-24 h-1.5 bg-indigo-400 rounded-full mb-2 shadow-[0_0_18px_rgba(129,140,248,0.85)] shrink-0" />
 
-        {/* Key takeaways */}
-        <div className="reflect-card glass-card">
-          <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.05rem', marginBottom: 12 }}>📌 Key Takeaways</h3>
-          <ul className="takeaways-list">
-            {TAKEAWAYS.map((t, i) => (
-              <motion.li key={i} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.08 }}>
-                <span className="takeaway-icon">{t.icon}</span><span>{t.text}</span>
-              </motion.li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Fact box */}
-        <div className="conversion-fact-box">
-          <span className="mass-value">First Term + Common Difference = Next Term</span>
-          <div style={{ fontSize: '0.85rem', marginTop: 4, color: 'rgba(255,255,255,0.65)' }}>
-            Knowing the pattern rule lets you predict any term without counting
+        {screen === 'quiz' && questions[qIndex] && (
+          <div className="w-full max-w-xl my-auto flex flex-col gap-3">
+            <div className="flex items-center justify-between">
+              <h2 className="font-display font-black text-lg sm:text-xl text-white">📝 Final Recap Quiz</h2>
+              <span className="text-xs font-display font-bold text-amber-300 bg-amber-400/15 px-3 py-0.5 rounded-full border border-amber-400/40">
+                Question {qIndex + 1} / {total}
+              </span>
+            </div>
+            <div className="progress-bar-track">
+              <div className="progress-bar-fill" style={{ width: `${(qIndex / total) * 100}%` }} />
+            </div>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={qIndex}
+                className="bg-[#1e1044]/95 border border-purple-400/35 rounded-2xl p-4 sm:p-5"
+                initial={{ opacity: 0, x: 24 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -24 }}
+                transition={{ duration: 0.22 }}
+              >
+                <ReflectQuestion
+                  question={questions[qIndex]}
+                  onAnswer={handleAnswer}
+                  answered={answers.length > qIndex}
+                />
+              </motion.div>
+            </AnimatePresence>
           </div>
-        </div>
+        )}
 
-        {/* Badge */}
-        <div className="reflect-badge glass-card">
-          <span className="reflect-badge-icon">🏆</span>
-          <div>
-            <div className="reflect-badge-title">What I Learned Today</div>
-            <div className="reflect-badge-sub">Whole Numbers, Patterns &amp; Sequences up to 1,00,000</div>
+        {screen === 'confidence' && (
+          <div className="w-full max-w-lg my-auto bg-[#1e1044]/95 border border-purple-400/35 rounded-2xl p-5 text-center">
+            <h2 className="font-display font-black text-xl text-amber-300 mb-2">💭 How do you feel?</h2>
+            <p className="text-sm font-bold text-slate-200 mb-4">
+              How confident do you feel about whole numbers, place value, and number patterns?
+            </p>
+            <div className="flex flex-col gap-2.5">
+              {CONFIDENCE_OPTIONS.map((opt, i) => (
+                <button
+                  key={i}
+                  onClick={() => handleConfidence(i)}
+                  className={`option-btn flex items-center gap-3 justify-start text-left px-4 ${
+                    confidence === i ? 'selected' : ''
+                  }`}
+                >
+                  <span className="text-2xl">{opt.emoji}</span>
+                  <span className="text-sm sm:text-base">{opt.text}</span>
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
-        {/* Actions */}
-        <div style={{ display: 'flex', gap: 12, justifyContent: 'center' }}>
-          <Button variant="outline" size="sm" onClick={onRestart}>🔄 Try Again</Button>
-          <Button variant="primary" size="sm" onClick={onHome}>🏠 Home</Button>
-        </div>
+        {screen === 'results' && (
+          <div className="w-full flex flex-col items-center gap-3.5">
+            <h2 className="font-display font-black text-xl sm:text-2xl text-white flex items-center gap-2">
+              <span>🏆</span>
+              <span>NumberQuest Scorecard &amp; Takeaways</span>
+            </h2>
+
+            {/* Score Row */}
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 w-full items-center">
+              <div className="bg-[#1a0e42]/95 border border-purple-400/35 rounded-2xl p-3 flex flex-col items-center">
+                <ProgressRing value={pct} displayValue={`${correctCount}/${total}`} label="Recap" size={96} strokeWidth={8} />
+                <div className="star-rating text-base mt-1">
+                  {[0, 1, 2].map((i) => (
+                    <span key={i} className={i < stars ? 'star-filled' : 'star-empty'}>⭐</span>
+                  ))}
+                </div>
+              </div>
+              <div className="bg-[#1a0e42]/95 border border-purple-400/35 rounded-2xl p-3 flex flex-col items-center justify-center">
+                <span className="text-2xl">✨</span>
+                <span className="font-display font-black text-2xl text-amber-300">{xp}</span>
+                <span className="text-xs font-bold text-slate-300">Session XP</span>
+              </div>
+              <div className="bg-[#1a0e42]/95 border border-purple-400/35 rounded-2xl p-3 flex flex-col items-center justify-center">
+                <span className="text-2xl">⭐</span>
+                <span className="font-display font-black text-2xl text-amber-300">{totalStars} / 30</span>
+                <span className="text-xs font-bold text-slate-300">World Stars</span>
+              </div>
+              <div className="bg-[#1a0e42]/95 border border-purple-400/35 rounded-2xl p-3 flex flex-col items-center justify-center">
+                <span className="text-2xl">🔥</span>
+                <span className="font-display font-black text-2xl text-amber-300">{bestStreak}</span>
+                <span className="text-xs font-bold text-slate-300">Best Streak</span>
+              </div>
+            </div>
+
+            {/* World Results Strip */}
+            <div className="w-full grid grid-cols-5 sm:grid-cols-10 gap-1.5">
+              {WORLDS.map((w, idx) => {
+                const prog = worldProgress[w.id];
+                const wStars = prog ? calcStars(prog.correct ?? 0, prog.total ?? 1) : 0;
+                return (
+                  <div
+                    key={w.id}
+                    className="bg-[#1a0e42]/80 border border-purple-400/30 rounded-xl p-1.5 flex flex-col items-center text-center"
+                  >
+                    <span className="text-[10px] font-black text-slate-300">W{idx + 1}</span>
+                    <span className="text-xs font-black text-amber-300">{prog ? `${wStars}★` : '—'}</span>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Key Takeaways */}
+            <div className="w-full bg-[#1e1044]/95 border border-purple-400/35 rounded-2xl p-3.5 text-left">
+              <h3 className="font-display font-black text-sm sm:text-base text-amber-300 mb-2">📌 Key Takeaways</h3>
+              <ul className="flex flex-col gap-1.5 text-xs sm:text-sm text-slate-200 font-semibold">
+                {TAKEAWAYS.map((t, i) => (
+                  <li key={i} className="flex items-start gap-2">
+                    <span className="shrink-0">{t.icon}</span>
+                    <span>{t.text}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="flex gap-3 justify-center pt-1">
+              <Button variant="outline" size="sm" onClick={onRestart}>🔄 Play Again</Button>
+              <Button variant="primary" size="sm" onClick={onHome}>🏠 Home</Button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

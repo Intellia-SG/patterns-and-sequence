@@ -123,9 +123,13 @@ function genQ2(id, diff) {
   const placeIdx = diff === 1 ? pick([3, 4]) : diff === 2 ? pick([1, 2]) : pick([0, 1]);
   const digitValue = digits[placeIdx] * PLACE_VALUES[placeIdx];
   const distractorOffsets = [];
-  [placeIdx - 1, placeIdx + 1, placeIdx - 2, placeIdx + 2].forEach(i => {
-    if (i >= 0 && i < 5) distractorOffsets.push(digits[placeIdx] * PLACE_VALUES[i] - digitValue);
-  });
+  if (digitValue === 0) {
+    distractorOffsets.push(PLACE_VALUES[placeIdx], PLACE_VALUES[placeIdx] * 2, 10, 100, 1000);
+  } else {
+    [placeIdx - 1, placeIdx + 1, placeIdx - 2, placeIdx + 2].forEach(i => {
+      if (i >= 0 && i < 5) distractorOffsets.push(digits[placeIdx] * PLACE_VALUES[i] - digitValue);
+    });
+  }
   return {
     id, type: 'place_value_blocks', world: 0, difficulty: diff,
     num, digits, highlightIndex: placeIdx, missingSlot: 'total',
@@ -196,10 +200,13 @@ function genQ4(id, diff) {
 function genQ5(id, diff) {
   let digits;
   if (diff === 1) {
-    digits = [0, 0, randInt(1, 9), randInt(0, 9), randInt(0, 9)];
+    const d3 = randInt(0, 9);
+    const d4 = d3 === 0 ? randInt(1, 9) : randInt(0, 9);
+    digits = [0, 0, randInt(1, 9), d3, d4];
   } else {
     const f = genFiveDigitNumber();
     digits = f.digits;
+    if (digits.filter(d => d > 0).length < 2) digits[4] = randInt(1, 9);
   }
   const components = digits.map((d, i) => d * PLACE_VALUES[i]).filter(v => v > 0);
   const total = components.reduce((a, b) => a + b, 0);
@@ -226,7 +233,12 @@ function genQ6(id, diff) {
   const baseName = formatIndian(base);
   const correctRounded = roundTo(num, base);
   const isTrue = Math.random() > 0.5;
-  const shownRounded = isTrue ? correctRounded : correctRounded + (Math.random() > 0.5 ? base : -base);
+  let shownRounded = correctRounded;
+  if (!isTrue) {
+    if (correctRounded - base < 0) shownRounded = correctRounded + base;
+    else if (correctRounded + base > 100000) shownRounded = correctRounded - base;
+    else shownRounded = correctRounded + (Math.random() > 0.5 ? base : -base);
+  }
   return {
     id, type: 'true_false_rounding', world: 0, difficulty: diff,
     num, base, missingSlot: 'none',

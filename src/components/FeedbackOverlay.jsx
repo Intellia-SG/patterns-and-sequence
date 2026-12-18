@@ -1,4 +1,4 @@
-import React from 'react';
+import { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Button from './Button.jsx';
 
@@ -21,7 +21,7 @@ export default function FeedbackOverlay({
   onDismiss,
   autoAdvanceMs,
 }) {
-  React.useEffect(() => {
+  useEffect(() => {
     if (visible && correct && autoAdvanceMs && onDismiss) {
       const t = setTimeout(onDismiss, autoAdvanceMs);
       return () => clearTimeout(t);

@@ -1,5 +1,3 @@
-import React from 'react';
-
 /**
  * Shared button component.
  * variant: 'primary' | 'green' | 'outline'
